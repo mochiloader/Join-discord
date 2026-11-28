@@ -1,0 +1,194 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local discordLink = "https://discord.gg/kztrNctpJh"
+
+local old = playerGui:FindFirstChild("MochiInvite")
+if old then
+    old:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MochiInvite"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(350, 260)
+frame.Position = UDim2.fromScale(0.5, 0.5)
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.BackgroundColor3 = Color3.fromRGB(24, 21, 28)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Parent = gui
+
+local function round(obj, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius)
+    corner.Parent = obj
+end
+
+round(frame, 14)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(255, 150, 200)
+stroke.Thickness = 1.5
+stroke.Parent = frame
+
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 55)
+header.BackgroundTransparency = 1
+header.Active = true
+header.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -80, 1, 0)
+title.Position = UDim2.fromOffset(40, 0)
+title.BackgroundTransparency = 1
+title.Text = "♡ Mochi Hub"
+title.TextColor3 = Color3.fromRGB(255, 170, 210)
+title.TextSize = 24
+title.Font = Enum.Font.GothamBold
+title.Parent = header
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(30, 30)
+close.Position = UDim2.new(1, -40, 0, 12)
+close.BackgroundColor3 = Color3.fromRGB(55, 40, 50)
+close.Text = "×"
+close.TextSize = 24
+close.TextColor3 = Color3.fromRGB(255, 160, 190)
+close.Font = Enum.Font.GothamBold
+close.Parent = header
+
+round(close, 8)
+
+local function label(text, y, height, size, color)
+    local obj = Instance.new("TextLabel")
+    obj.Size = UDim2.new(1, -30, 0, height)
+    obj.Position = UDim2.fromOffset(15, y)
+    obj.BackgroundTransparency = 1
+    obj.Text = text
+    obj.TextSize = size
+    obj.TextColor3 = color
+    obj.Font = Enum.Font.GothamBold
+    obj.TextWrapped = true
+    obj.Parent = frame
+    return obj
+end
+
+label(
+    "Join our Discord for the script!",
+    60, 30, 16,
+    Color3.fromRGB(255, 255, 255)
+)
+
+label(
+    "100% Free • Keyless",
+    95, 25, 15,
+    Color3.fromRGB(150, 255, 180)
+)
+
+local invite = Instance.new("TextBox")
+invite.Size = UDim2.new(1, -40, 0, 38)
+invite.Position = UDim2.fromOffset(20, 135)
+invite.BackgroundColor3 = Color3.fromRGB(42, 34, 48)
+invite.TextColor3 = Color3.fromRGB(255, 180, 220)
+invite.Text = discordLink
+invite.TextSize = 15
+invite.Font = Enum.Font.GothamMedium
+invite.ClearTextOnFocus = false
+invite.TextEditable = false
+invite.Parent = frame
+
+round(invite, 8)
+
+local copy = Instance.new("TextButton")
+copy.Size = UDim2.new(1, -40, 0, 42)
+copy.Position = UDim2.fromOffset(20, 190)
+copy.BackgroundColor3 = Color3.fromRGB(255, 160, 205)
+copy.TextColor3 = Color3.fromRGB(30, 20, 28)
+copy.Text = "Copy Discord Invite"
+copy.TextSize = 15
+copy.Font = Enum.Font.GothamBold
+copy.Parent = frame
+
+round(copy, 8)
+
+local copying = false
+
+copy.Activated:Connect(function()
+    if copying then return end
+    copying = true
+
+    if setclipboard then
+        setclipboard(discordLink)
+
+        copy.Text = "✓ Copied to Clipboard!"
+        copy.BackgroundColor3 = Color3.fromRGB(150, 255, 180)
+    else
+        copy.Text = "Clipboard Not Supported"
+    end
+
+    task.wait(2)
+
+    if copy.Parent then
+        copy.Text = "Copy Discord Invite"
+        copy.BackgroundColor3 = Color3.fromRGB(255, 160, 205)
+    end
+
+    copying = false
+end)
+
+local dragging = false
+local dragStart
+local startPosition
+local dragInput
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        dragStart = input.Position
+        startPosition = frame.Position
+
+        if input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+header.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+local dragConnection = UIS.InputChanged:Connect(function(input)
+    if dragging and input == dragInput then
+        local delta = input.Position - dragStart
+
+        frame.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+close.Activated:Connect(function()
+    dragging = false
+    dragConnection:Disconnect()
+    gui:Destroy()
+end)
