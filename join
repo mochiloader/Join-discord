@@ -3,7 +3,7 @@ local UIS = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local discordLink = "https://discord.gg/kztrNctpJh"
+local discordLink = "https://discord.gg/tvGcA84D6N"
 
 local old = playerGui:FindFirstChild("MochiInvite")
 if old then
